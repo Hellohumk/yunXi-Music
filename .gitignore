@@ -1,0 +1,48 @@
+# ===== 通用 =====
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# ===== Node / Vue 前端 =====
+node_modules/
+dist/
+dist-ssr/
+.npm
+.npmrc
+.pnpm-store/
+.yarn/
+coverage/
+*.local
+
+# ===== Java / Spring Boot 后端 =====
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+*.pid
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# ===== 环境与敏感信息 =====
+.env
+.env.local
+.env.*.local
+application-local.yml
+application-local.properties
+*.pem
+*.key
+
+# ===== IDE 缓存 =====
+.idea/
+*.iws
+*.ipr
+*.iml
+*.log

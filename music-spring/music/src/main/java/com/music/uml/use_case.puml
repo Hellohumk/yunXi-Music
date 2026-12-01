@@ -1,0 +1,71 @@
+@startuml
+skinparam monochrome true
+skinparam usecase {
+    BorderColor #336699
+    BackgroundColor #F9F9F9
+    ArrowColor #336699
+    FontName "SimHei"
+}
+skinparam actor {
+    FontName "SimHei"
+}
+skinparam package {
+    BorderColor #336699
+    BackgroundColor #F5F5F5
+}
+
+actor "普通用户" as User
+
+rectangle "音乐系统" as System {
+    usecase "用户注册" as UC_Reg
+    usecase "用户登录" as UC_Login
+    usecase "个人信息管理" as UC_Info
+    usecase "浏览歌曲" as UC_BrowseSong
+    usecase "搜索歌曲" as UC_SearchSong
+    usecase "播放歌曲" as UC_PlaySong
+    usecase "收藏歌曲" as UC_CollectSong
+    usecase "浏览歌手" as UC_BrowseSinger
+    usecase "搜索歌手" as UC_SearchSinger
+    usecase "查看歌手详情" as UC_ViewSinger
+    usecase "创建歌单" as UC_CreatePlaylist
+    usecase "编辑歌单" as UC_EditPlaylist
+    usecase "搜索歌单" as UC_SearchPlaylist
+    usecase "浏览歌单" as UC_BrowsePlaylist
+    usecase "收藏歌单" as UC_CollectPlaylist
+    usecase "评价歌单" as UC_RatePlaylist
+    usecase "查看收藏" as UC_ViewCollect
+}
+
+User -- UC_Reg : 发起
+User -- UC_Login : 发起
+User -- UC_Info : 执行
+User -- UC_BrowseSong : 执行
+User -- UC_SearchSong : 执行
+User -- UC_PlaySong : 执行
+User -- UC_CollectSong : 执行
+User -- UC_BrowseSinger : 执行
+User -- UC_SearchSinger : 执行
+User -- UC_ViewSinger : 执行
+User -- UC_CreatePlaylist : 发起
+User -- UC_EditPlaylist : 执行
+User -- UC_SearchPlaylist : 执行
+User -- UC_BrowsePlaylist : 执行
+User -- UC_CollectPlaylist : 执行
+User -- UC_RatePlaylist : 执行
+User -- UC_ViewCollect : 执行
+
+UC_CollectSong -[hidden]-> UC_BrowseSong : <<include>>
+UC_CollectPlaylist -[hidden]-> UC_BrowsePlaylist : <<include>>
+UC_EditPlaylist -[hidden]-> UC_CreatePlaylist : <<include>>
+UC_RatePlaylist -[hidden]-> UC_BrowsePlaylist : <<include>>
+UC_ViewCollect -[hidden]-> UC_CollectSong : <<include>>
+UC_ViewCollect -[hidden]-> UC_CollectPlaylist : <<include>>
+UC_Login -[hidden]-> UC_Reg : <<include>>
+
+'left to right direction
+'group #FFE6CC 基础操作 {
+'    usecase "用户注册" as UC_Reg
+'    usecase "用户登录" as UC_Login
+'    usecase "个人信息管理" as UC_Info
+'}
+@enduml

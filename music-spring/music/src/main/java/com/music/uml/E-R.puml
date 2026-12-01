@@ -1,0 +1,91 @@
+@startuml
+
+' 定义实体
+entity Admin {
+    + id: int
+    + name: varchar
+    + password: varchar
+}
+
+entity Consumer {
+    + id: int
+    + username: varchar
+    + password: varchar
+    + sex: tinyint
+    + phone_num: char
+    + email: char
+    + birth: timestamp
+    + introduction: varchar
+    + location: varchar
+    + avator: varchar
+    + create_time: timestamp
+    + update_time: timestamp
+}
+
+entity Collect {
+    + id: int
+    + user_id: int
+    + type: tinyint
+    + song_id: int
+    + song_list_id: int
+    + create_time: timestamp
+}
+
+entity SongList {
+    + id: int
+    + title: varchar
+    + pic: varchar
+    + style: varchar
+    + introduction: longvarchar
+}
+
+entity Song {
+    + id: int
+    + singer_id: int
+    + name: varchar
+    + introduction: varchar
+    + create_time: timestamp
+    + update_time: timestamp
+    + pic: varchar
+    + url: varchar
+    + lyric: longvarchar
+}
+
+entity Singer {
+    + id: int
+    + name: varchar
+    + sex: tinyint
+    + pic: varchar
+    + birth: timestamp
+    + location: varchar
+    + introduction: varchar
+}
+
+entity RankList {
+    + id: bigint
+    + songListId: bigint
+    + consumerId: bigint
+    + score: int
+}
+
+entity ListSong {
+    + id: int
+    + songListId: int
+    + songId: int
+}
+
+' 定义关系
+Consumer ||--o{ Collect : "收藏"
+Collect }o--|| Song : "收藏歌曲"
+Collect }o--|| SongList : "收藏歌单"
+Consumer ||--o{ RankList : "评分"
+RankList }o--|| SongList : "评分数值"
+SongList ||--o{ ListSong : "包含"
+ListSong }o--|| Song : "包含歌曲"
+Song }o--|| Singer : "演唱"
+
+Admin ||--o{ Consumer : "管理"
+Admin ||--o{ Singer : "管理"
+Admin ||--o{ SongList : "管理"
+
+@enduml

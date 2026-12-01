@@ -1,0 +1,142 @@
+<template>
+  <el-form ref="updateForm" label-width="70px" :model="registerForm" :rules="SignUpRules">
+    <el-form-item prop="username" label="用户名">
+      <el-input v-model="registerForm.username" placeholder="用户名"></el-input>
+    </el-form-item>
+    <el-form-item label="性别">
+      <el-radio-group v-model="registerForm.sex">
+        <el-radio :label="0">女</el-radio>
+        <el-radio :label="1">男</el-radio>
+        <el-radio :label="2">保密</el-radio>
+      </el-radio-group>
+    </el-form-item>
+    <el-form-item prop="birth" label="生日">
+      <el-date-picker type="date" placeholder="选择日期" v-model="registerForm.birth" style="width: 100%"></el-date-picker>
+    </el-form-item>
+    <el-form-item prop="introduction" label="签名">
+      <el-input type="textarea" placeholder="签名" v-model="registerForm.introduction"></el-input>
+    </el-form-item>
+    <el-form-item prop="location" label="地区">
+      <el-select v-model="registerForm.location" placeholder="地区" style="width: 100%">
+        <el-option v-for="item in AREA" :key="item.value" :label="item.label" :value="item.value"> </el-option>
+      </el-select>
+    </el-form-item>
+    <el-form-item prop="phoneNum" label="手机">
+      <el-input placeholder="手机" v-model="registerForm.phoneNum"></el-input>
+    </el-form-item>
+    <el-form-item prop="email" label="邮箱">
+      <el-input v-model="registerForm.email" placeholder="邮箱"></el-input>
+    </el-form-item>
+    <el-form-item>
+      <el-button @click="goBack(-1)">取消</el-button>
+      <el-button type="primary" @click="saveMsg()">保存</el-button>
+    </el-form-item>
+  </el-form>
+</template>
+
+<script lang="ts">
+import { defineComponent, computed, onMounted, getCurrentInstance, reactive } from "vue";
+import { useStore } from "vuex";
+import mixin from "@/mixins/mixin";
+import { AREA, SignUpRules } from "@/enums";
+import { HttpManager } from "@/api";
+import { getBirth } from "@/utils";
+
+export default defineComponent({
+  setup() {
+    const { proxy } = getCurrentInstance();
+    const store = useStore();
+    const { goBack } = mixin();
+
+    // 注册
+    const registerForm = reactive({
+      username: "",
+      sex: "",
+      phoneNum: "",
+      email: "",
+      birth: new Date(),
+      introduction: "",
+      location: "",
+      userPic: "",
+    });
+    const id = computed(() => store.getters.userId);
+
+    /**
+     * 根据用户ID获取用户信息并填充到注册表单中
+     *
+     * @param id 用户ID
+     */
+    async function getUserInfo(id) {
+      const result = (await HttpManager.getUserOfId(id)) as ResponseBody;
+      registerForm.username = result.data.username;
+      registerForm.sex = result.data.sex;
+      registerForm.phoneNum = result.data.phoneNum;
+      registerForm.email = result.data.email;
+      registerForm.birth = result.data.birth;
+      registerForm.introduction = result.data.introduction;
+      registerForm.location = result.data.location;
+      registerForm.userPic = result.data.avator;
+    }
+
+    /**
+     * 保存用户信息函数
+     *
+     * 该函数首先验证表单信息，如果表单验证通过，则创建JSON格式的请求数据，
+     * 并通过HTTP请求管理器发送POST请求，更新用户信息。根据响应结果进行处理，
+     * 如果更新成功，则更新Vuex状态并返回上一级页面。
+     */
+    async function saveMsg() {
+      let canRun = true;
+      (proxy.$refs["updateForm"] as any).validate((valid) => {
+        if (!valid) return (canRun = false);
+      });
+      if (!canRun) return;
+
+      // 创建JSON格式请求数据
+      const requestData = {
+        id:id.value,
+        username: registerForm.username,
+        sex: registerForm.sex,
+        phoneNum: registerForm.phoneNum,
+        email: registerForm.email,
+        birth: getBirth(registerForm.birth),
+        introduction: registerForm.introduction,
+        location: registerForm.location
+      };
+
+      //alert(JSON.stringify(requestData));
+      // 调用HTTP请求管理器，传递JSON数据
+      const result = (await HttpManager.updateUserMsg(requestData)) as ResponseBody;
+      // 处理响应结果
+      (proxy as any).$message({
+        message: result.message,
+        type: result.type,
+      });
+
+      if (result.success) {
+        proxy.$store.commit("setUsername", registerForm.username);
+        goBack(-1);
+      }
+    }
+
+    onMounted(() => {
+      getUserInfo(id.value);
+    });
+
+    return {
+      AREA,
+      registerForm,
+      SignUpRules,
+      saveMsg,
+      goBack,
+    };
+  },
+});
+</script>
+
+<style lang="scss" scoped>
+.btn ::v-deep .el-form-item__content {
+  display: flex;
+  justify-content: center;
+}
+</style>

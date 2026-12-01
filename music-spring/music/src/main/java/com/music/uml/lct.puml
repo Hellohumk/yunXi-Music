@@ -1,0 +1,81 @@
+@startuml
+' 活动图样式设置
+skinparam monochrome true
+skinparam activity {
+    BackgroundColor White
+    BorderColor #336699
+    ArrowColor #336699
+    StartColor #336699
+    EndColor #336699
+}
+
+start
+
+:用户请求;
+
+if (请求类型) then (管理操作)
+    :转发至AdminController;
+    if (操作对象) then (用户管理)
+        :调用ConsumerController;
+        :执行CRUD操作;
+        -> 用户;
+    else if (歌手管理) then
+        :调用SingerController;
+        :执行CRUD操作;
+        -> 用户;
+    else if (歌单管理) then
+        :调用SongListController;
+        :执行CRUD操作;
+        -> 用户;
+    else (歌曲管理)
+        :调用SongController;
+        :执行CRUD操作;
+        -> 用户;
+    endif
+else if (用户操作) then
+    :转发至ConsumerController;
+    if (操作类型) then (认证)
+        :处理登录/注册;
+        -> 用户;
+    else if (收藏) then
+        :调用CollectController;
+        if (收藏类型) then (歌曲)
+            :调用SongController获取歌曲信息;
+        else (歌单)
+            :调用SongListController获取歌单信息;
+        endif
+        :记录收藏操作;
+        -> 用户;
+    else if (评分) then
+        :调用RankListController;
+        :调用SongListController更新评分;
+        -> 用户;
+    else (歌单操作)
+        :调用SongListController;
+        if (操作类型) then (创建/编辑)
+            :处理歌单创建/编辑;
+        else (查看)
+            :调用ListSongController获取歌曲列表;
+            :调用SongController获取歌曲详情;
+        endif
+        -> 用户;
+    endif
+else (数据查询)
+    if (查询类型) then (歌曲)
+        :调用SongController;
+        :调用SingerController获取歌手信息;
+        -> 用户;
+    else if (歌单) then
+        :调用SongListController;
+        :调用ListSongController获取歌单歌曲;
+        :调用SongController获取歌曲详情;
+        -> 用户;
+    else (歌手)
+        :调用SingerController;
+        :调用SongController获取歌手歌曲;
+        -> 用户;
+    endif
+endif
+
+stop
+@enduml
